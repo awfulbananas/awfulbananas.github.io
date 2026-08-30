@@ -41,6 +41,10 @@ public class Main {
             DEBUG_OUT = true;
         }
 
+        if(DEBUG_OUT) {
+            System.out.println("Local Build: " + LOCAL_BUILD);
+        }
+
         Path projectRoot = findProjectRoot();
         Path siteFolder = projectRoot.resolve("site");
         Path siteOutputFolder = projectRoot.resolve("siteBuild");
@@ -93,6 +97,9 @@ public class Main {
             if(!href.startsWith("http")) {
                 String[] pagePaths = pageFolder.split("/");
                 String[] hrefPaths = href.split("/");
+                if(pageFolder.isEmpty()) {
+                    pagePaths = new String[0];
+                }
                 int sharedPathCount = 0;
                 for(; sharedPathCount < Math.min(pagePaths.length, hrefPaths.length); sharedPathCount++) {
                     if(!pagePaths[sharedPathCount].equals(hrefPaths[sharedPathCount])) {
@@ -131,6 +138,7 @@ public class Main {
     public static void buildHomePage(HTMLDocument page) {
         page.getHead().getChildElementByTag("title").add(new HTMLText("Awfulbananas' Site | Home"));
         page.getBody().getChildElementByTag("main").add(new HTMLElement("p", new HTMLText("Home page under construction, check back later!")));
+        resolveGlobalPagePathsToRelative(page, "");
     }
 
     public static void buildAboutPage(HTMLDocument page) {
