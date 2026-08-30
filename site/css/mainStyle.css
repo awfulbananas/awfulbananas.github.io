@@ -1,7 +1,57 @@
-* {
-	font-family: Tahoma;
+header {
+	a {
+		padding: 10px 13px 10px 17px;
+		text-decoration-line: none;
+		position: relative;
+		z-index: 1;
+	}
+	#sitemap {
+		padding: 7px, 0px;
+	}
+	.vertical-line {
+		border-left: 2px solid;
+  		display: inline;
+  		padding: 8px 0px 8px 0px;
+	}
+	
+	.horizontal-line {
+		border-top: 2px solid;
+		border-bottom: none;
+		display: block;
+		padding: 0px 10px 0px 10px;
+		width: 295px;
+		margin: 7px 0px;
+	}
+	
+	.vertical-line, .horizontal-line {
+		position: relative;
+  		z-index: 2;
+  		
+	}
+	position: relative;
+	left: 0px;
+	top: 0px;
 }
 
-body {
-	background-color: lightblue;
+* {
+	font-family: Tahoma;
+	font-size: 16px;
+	background-color: rgb(13, 10, 50);
+}
+
+main {
+	position: absolute;
+	top: 60px;
+}
+
+footer {
+	position: absolute;
+	bottom: 0px;
+	* {
+		font-size: 12px;
+	}
+}
+
+p, a, .vertical-line, .horizontal-line{
+	color: rgb(240, 233, 191);
 }

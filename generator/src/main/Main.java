@@ -5,7 +5,6 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Iterator;
-import java.util.stream.Stream;
 
 import HTML.*;
 
@@ -18,8 +17,24 @@ import HTML.*;
 
 public class Main {
     public static boolean DEBUG_OUT;
+    public static boolean LOCAL_BUILD;
 
-    public static void main(String[] args) throws IOException {
+    /**
+     *
+     * @param args a list of arguments for the site generator,
+     *             args[0] is a boolean for whether to print debug output,
+     *             args[1] is a boolean for whether to build the site for github or for my computer.
+     *             (yes there are differences, yes it's annoying)
+     * @throws IOException throws an IOException when one of the file reading methods has an IOException,
+     *                     if this ever happens to code on the repo, something's gone terribly wrong, since this only
+     *                     accesses files local to the repo
+     */
+    static void main(String[] args) throws IOException {
+        if(args.length > 1) {
+            LOCAL_BUILD = Boolean.parseBoolean(args[1]);
+        } else {
+            LOCAL_BUILD = false;
+        }
         if(args.length > 0) {
             DEBUG_OUT = Boolean.parseBoolean(args[0]);
         } else {
@@ -43,21 +58,90 @@ public class Main {
         template.getRoot().purgeWhitespaceText();
 
         if(DEBUG_OUT) System.out.println("creating home index file");
-        HTMLDocument index = template.copy();
-        buildHomePage(index);
+        HTMLDocument home = template.copy();
+        buildHomePage(home);
 
-        if(DEBUG_OUT) {
-            System.out.println("full index html:");
-            index.print(System.out);
+        if(DEBUG_OUT) System.out.println("creating about index file");
+        HTMLDocument about = template.copy();
+        buildAboutPage(about);
+
+        if(DEBUG_OUT) System.out.println("creating blog index file");
+        HTMLDocument blogIndex = template.copy();
+        buildBlogIndex(blogIndex);
+
+        if(DEBUG_OUT) System.out.println("creating portfolio index file");
+        HTMLDocument portfolioIndex = template.copy();
+        buildPortfolioIndex(portfolioIndex);
+
+        home.print(new PrintStream(siteOutputFolder.resolve("index.html").toFile()));
+        writePageIndex(siteOutputFolder, "about", about);
+        writePageIndex(siteOutputFolder, "blog", blogIndex);
+        writePageIndex(siteOutputFolder, "portfolio", portfolioIndex);
+
+    }
+
+    public static void resolveGlobalPagePathsToRelative(HTMLDocument page, String pageFolder) {
+        recursiveResolvePaths(page.getRoot(), pageFolder);
+    }
+
+    public static void recursiveResolvePaths(HTMLNode html, String pageFolder) {
+        HTMLElement elem = html.asElement();
+        if(elem == null) return;
+
+        if(elem.hasAttribute("href")) {
+            String href = elem.getAttribute("href");
+            if(!href.startsWith("http")) {
+                String[] pagePaths = pageFolder.split("/");
+                String[] hrefPaths = href.split("/");
+                int sharedPathCount = 0;
+                for(; sharedPathCount < Math.min(pagePaths.length, hrefPaths.length); sharedPathCount++) {
+                    if(!pagePaths[sharedPathCount].equals(hrefPaths[sharedPathCount])) {
+                        break;
+                    }
+                }
+                StringBuilder newHref = new StringBuilder();
+                for(int i = sharedPathCount; i < pagePaths.length; i++) {
+                    newHref.append("../");
+                }
+                for(int i = sharedPathCount; i < hrefPaths.length; i++) {
+                    newHref.append(hrefPaths[i]).append("/");
+                }
+                newHref.deleteCharAt(newHref.length() - 1);
+                elem.setAttribute("href", newHref.toString());
+            }
         }
 
-        index.print(new PrintStream(siteOutputFolder.resolve("index.html").toFile()));
+        for(HTMLNode child : elem.getChildren()) {
+            recursiveResolvePaths(child, pageFolder);
+        }
+    }
+
+    public static void writePageIndex(Path siteOutputFolder, String pageName, HTMLDocument page) throws FileNotFoundException {
+        Path pageLoc = siteOutputFolder.resolve(pageName);
+        pageLoc.toFile().mkdir();
+        page.print(new PrintStream(pageLoc.resolve("index.html").toFile()));
     }
 
     public static void buildHomePage(HTMLDocument page) {
-        page.getHead().getChildElementByTag("title").add(new HTMLText("Awfulbananas' Portfolio | Home"));
-        page.getBody().getChildElementByTag("header").add(new HTMLText("Home Page"));
-        page.getBody().getChildElementByTag("main").add(new HTMLText("Currently under construction, check back later!"));
+        page.getHead().getChildElementByTag("title").add(new HTMLText("Awfulbananas' Site | Home"));
+        page.getBody().getChildElementByTag("main").add(new HTMLElement("p", new HTMLText("Home page under construction, check back later!")));
+    }
+
+    public static void buildAboutPage(HTMLDocument page) {
+        page.getHead().getChildElementByTag("title").add(new HTMLText("Awfulbananas' Site | About"));
+        page.getBody().getChildElementByTag("main").add(new HTMLElement("p", new HTMLText("About page under construction, check back later!")));
+        resolveGlobalPagePathsToRelative(page, "about");
+    }
+
+    public static void buildBlogIndex(HTMLDocument page) {
+        page.getHead().getChildElementByTag("title").add(new HTMLText("Awfulbananas' Site | Blog"));
+        page.getBody().getChildElementByTag("main").add(new HTMLElement("p", new HTMLText("Blog under construction, check back later!")));
+        resolveGlobalPagePathsToRelative(page, "blog");
+    }
+    public static void buildPortfolioIndex(HTMLDocument page) {
+        page.getHead().getChildElementByTag("title").add(new HTMLText("Awfulbananas' Site | Portfolio"));
+        page.getBody().getChildElementByTag("main").add(new HTMLElement("p", new HTMLText("Portfolio page under construction, check back later!")));
+        resolveGlobalPagePathsToRelative(page, "portfolio");
     }
 
     public static void writeCSS(Path siteFolder, Path buildFolder) throws IOException {

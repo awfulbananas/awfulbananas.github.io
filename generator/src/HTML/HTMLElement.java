@@ -8,6 +8,10 @@ public class HTMLElement extends HTMLNode {
     private TreeMap<String, String> attributes;
     private List<HTMLNode> children;
 
+    public HTMLElement(String tagName, HTMLNode... children) {
+        this(tagName, new ArrayList<>(List.of(children)));
+    }
+
     public HTMLElement(String tagName, TreeMap<String, String> attributes) {
         this(tagName, attributes, new ArrayList<>());
     }
@@ -34,12 +38,31 @@ public class HTMLElement extends HTMLNode {
         return null;
     }
 
-    public void add(HTMLNode newNode) {
-        children.add(newNode);
+    public boolean hasAttribute(String attr) {
+        return attributes.containsKey(attr);
     }
 
-    public void add(int index, HTMLNode newNode) {
+    public String getAttribute(String attr) {
+        return attributes.get(attr);
+    }
+
+    public void setAttribute(String attr, String value) {
+        attributes.put(attr, value);
+    }
+
+    //returns the *added* node for chaining
+    public HTMLNode add(HTMLNode newNode) {
+        children.add(newNode);
+        return newNode;
+    }
+
+    public HTMLNode add(int index, HTMLNode newNode) {
         children.add(index, newNode);
+        return newNode;
+    }
+
+    public List<HTMLNode> getChildren() {
+        return children;
     }
 
     @Override
