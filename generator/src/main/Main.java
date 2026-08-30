@@ -33,12 +33,12 @@ public class Main {
         if(args.length > 1) {
             LOCAL_BUILD = Boolean.parseBoolean(args[1]);
         } else {
-            LOCAL_BUILD = false;
+            LOCAL_BUILD = true;
         }
         if(args.length > 0) {
             DEBUG_OUT = Boolean.parseBoolean(args[0]);
         } else {
-            DEBUG_OUT = false;
+            DEBUG_OUT = true;
         }
 
         Path projectRoot = findProjectRoot();
@@ -107,6 +107,12 @@ public class Main {
                     newHref.append(hrefPaths[i]).append("/");
                 }
                 newHref.deleteCharAt(newHref.length() - 1);
+                if(!LOCAL_BUILD && newHref.lastIndexOf("index.html") >= 0) {
+                    newHref.delete(newHref.length() - 10, newHref.length());
+                    if(newHref.isEmpty()) {
+                        newHref.append("./");
+                    }
+                }
                 elem.setAttribute("href", newHref.toString());
             }
         }

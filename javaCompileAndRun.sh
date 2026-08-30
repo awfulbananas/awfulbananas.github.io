@@ -14,4 +14,4 @@ cd generator/out
 if ${debug}; then
 	echo "running script"
 fi
-java main.Main ${debug}
+java main.Main ${debug} false
