@@ -54,7 +54,10 @@ public class Main {
         }
         Files.createDirectory(siteOutputFolder);
         if(DEBUG_OUT) System.out.println("loading css files");
-        writeCSS(siteFolder, siteOutputFolder);
+        copyFolderShallow(siteFolder, siteOutputFolder, "css");
+
+        if(DEBUG_OUT) System.out.println("copying resources");
+        copyFolderShallow(siteFolder, siteOutputFolder, "resources");
 
         if(DEBUG_OUT) System.out.println("loading template file");
         File templateFile = siteFolder.resolve("template.html").toFile();
@@ -91,41 +94,45 @@ public class Main {
     public static void recursiveResolvePaths(HTMLNode html, String pageFolder) {
         HTMLElement elem = html.asElement();
         if(elem == null) return;
+        resolvePathInAttribute(elem, pageFolder, "href");
+        resolvePathInAttribute(elem, pageFolder, "src");
 
-        if(elem.hasAttribute("href")) {
-            String href = elem.getAttribute("href");
-            if(!href.startsWith("http")) {
-                String[] pagePaths = pageFolder.split("/");
-                String[] hrefPaths = href.split("/");
-                if(pageFolder.isEmpty()) {
-                    pagePaths = new String[0];
-                }
-                int sharedPathCount = 0;
-                for(; sharedPathCount < Math.min(pagePaths.length, hrefPaths.length); sharedPathCount++) {
-                    if(!pagePaths[sharedPathCount].equals(hrefPaths[sharedPathCount])) {
-                        break;
-                    }
-                }
-                StringBuilder newHref = new StringBuilder();
-                for(int i = sharedPathCount; i < pagePaths.length; i++) {
-                    newHref.append("../");
-                }
-                for(int i = sharedPathCount; i < hrefPaths.length; i++) {
-                    newHref.append(hrefPaths[i]).append("/");
-                }
-                newHref.deleteCharAt(newHref.length() - 1);
-                if(!LOCAL_BUILD && newHref.lastIndexOf("index.html") >= 0) {
-                    newHref.delete(newHref.length() - 10, newHref.length());
-                    if(newHref.isEmpty()) {
-                        newHref.append("./");
-                    }
-                }
-                elem.setAttribute("href", newHref.toString());
-            }
-        }
 
         for(HTMLNode child : elem.getChildren()) {
             recursiveResolvePaths(child, pageFolder);
+        }
+    }
+
+    public static void resolvePathInAttribute(HTMLElement elem, String pageFolder, String attr) {
+        if(!elem.hasAttribute(attr)) return;
+        String href = elem.getAttribute(attr);
+        if(!href.startsWith("http")) {
+            String[] pagePaths = pageFolder.split("/");
+            String[] hrefPaths = href.split("/");
+            if(pageFolder.isEmpty()) {
+                pagePaths = new String[0];
+            }
+            int sharedPathCount = 0;
+            for(; sharedPathCount < Math.min(pagePaths.length, hrefPaths.length); sharedPathCount++) {
+                if(!pagePaths[sharedPathCount].equals(hrefPaths[sharedPathCount])) {
+                    break;
+                }
+            }
+            StringBuilder newHref = new StringBuilder();
+            for(int i = sharedPathCount; i < pagePaths.length; i++) {
+                newHref.append("../");
+            }
+            for(int i = sharedPathCount; i < hrefPaths.length; i++) {
+                newHref.append(hrefPaths[i]).append("/");
+            }
+            newHref.deleteCharAt(newHref.length() - 1);
+            if(!LOCAL_BUILD && newHref.lastIndexOf("index.html") >= 0) {
+                newHref.delete(newHref.length() - 10, newHref.length());
+                if(newHref.isEmpty()) {
+                    newHref.append("./");
+                }
+            }
+            elem.setAttribute(attr, newHref.toString());
         }
     }
 
@@ -158,9 +165,9 @@ public class Main {
         resolveGlobalPagePathsToRelative(page, "portfolio");
     }
 
-    public static void writeCSS(Path siteFolder, Path buildFolder) throws IOException {
-        Path cssFolder = siteFolder.resolve("css");
-        Path cssBuildFolder =  buildFolder.resolve("css");
+    public static void copyFolderShallow(Path siteFolder, Path buildFolder, String folderName) throws IOException {
+        Path cssFolder = siteFolder.resolve(folderName);
+        Path cssBuildFolder =  buildFolder.resolve(folderName);
         Files.createDirectory(cssBuildFolder);
 
         Iterator<Path> cssFileItr = Files.list(cssFolder).iterator();
