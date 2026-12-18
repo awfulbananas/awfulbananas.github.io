@@ -4,10 +4,11 @@ import java.io.*;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Iterator;
-import java.util.Scanner;
+import java.util.*;
+import java.util.stream.Stream;
 
 import HTML.*;
+import com.sun.source.tree.Tree;
 
 /**
  * @author awfulbananas
@@ -189,14 +190,43 @@ public class Main {
         }
     }
 
-    public static Path findProjectRoot() {
-        Path curLoc = FileSystems.getDefault().getPath(".");
-        while(!Files.exists(curLoc.resolve("website"))) {
-            if(DEBUG_OUT) System.out.println("current path checked: " + curLoc + "/website");
-            curLoc = curLoc.resolve("..");
+    public static Path findProjectRoot() throws IOException {
+        LinkedList<Path> toCheck = new LinkedList<>();
+        Set<Path> covered = new HashSet<>();
+        toCheck.add(FileSystems.getDefault().getPath("."));
+        covered.add(toCheck.peek());
+        while(!toCheck.isEmpty()) {
+            Path curLoc = toCheck.remove();
+            if(!Files.exists(curLoc) || !Files.isDirectory(curLoc)) {
+                //if(DEBUG_OUT) System.out.println("didn't exist: " + curLoc);
+                continue;
+            }
+            if(DEBUG_OUT) System.out.println("currently checking: " + curLoc);
+            if(curLoc.getFileName().toString().equals("website")) {
+                return curLoc;
+            }
+            Path parent = curLoc.resolve("..").normalize();
+            if(!covered.contains(parent)) {
+                if(parent.getFileName().toString().equals("website")) {
+                    return parent;
+                }
+                toCheck.addFirst(parent);
+                covered.add(parent);
+            }
+            Stream<Path> childrenStream = Files.list(curLoc);
+            Iterator<Path> children = childrenStream.iterator();
+            for (Iterator<Path> it = children; it.hasNext(); ) {
+                Path f = it.next();
+                if(f.getFileName().toString().equals("website")) {
+                    return f;
+                }
+                if(!covered.contains(f)) {
+                    toCheck.addFirst(f);
+                    covered.add(f);
+                }
+            }
         }
-        if(DEBUG_OUT) System.out.println("found project folder: " + curLoc + "/website");
-        return curLoc.resolve("website");
+        throw new RuntimeException("failed to find website folder");
     }
 
     public static void copyToBuild(Path siteFolder, Path buildFolder, String fileName) throws IOException {
