@@ -202,12 +202,9 @@ public class Main {
                 continue;
             }
             if(DEBUG_OUT) System.out.println("currently checking: " + curLoc);
-            if(curLoc.getFileName().toString().equals("website")) {
-                return curLoc;
-            }
             Path parent = curLoc.resolve("..").normalize();
             if(!covered.contains(parent)) {
-                if(parent.getFileName().toString().equals("website")) {
+                if(parent.getFileName().toString().equals("website") || parent.getFileName().toString().equals("awfulbananas.github.io")) {
                     return parent;
                 }
                 toCheck.addFirst(parent);
@@ -217,7 +214,7 @@ public class Main {
             Iterator<Path> children = childrenStream.iterator();
             for (Iterator<Path> it = children; it.hasNext(); ) {
                 Path f = it.next();
-                if(f.getFileName().toString().equals("website")) {
+                if(f.getFileName().toString().equals("website") || f.getFileName().toString().equals("awfulbananas.github.io")) {
                     return f;
                 }
                 if(!covered.contains(f)) {
