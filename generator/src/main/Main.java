@@ -192,6 +192,7 @@ public class Main {
     public static Path findProjectRoot() {
         Path curLoc = FileSystems.getDefault().getPath(".");
         while(!Files.exists(curLoc.resolve("website"))) {
+            if(DEBUG_OUT) System.out.println("current path checked: " + curLoc + "/website");
             curLoc = curLoc.resolve("..");
         }
         if(DEBUG_OUT) System.out.println("found project folder: " + curLoc + "/website");
