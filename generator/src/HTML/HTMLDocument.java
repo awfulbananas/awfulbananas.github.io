@@ -9,7 +9,7 @@ import java.util.TreeMap;
 
 //TODO: consider adding this html stuff to fromics, I'll probably need html parsing again at some point. Adding ReadCursor might be a bit weird though? maybe I'll make it a subclass
 public class HTMLDocument {
-    public static final Set<String> ONE_SIDED_TAGS = Set.of("meta", "link", "hr", "img");
+    public static final Set<String> ONE_SIDED_TAGS = Set.of("meta", "link", "hr", "img", "br");
 
     private HTMLElement root;
 

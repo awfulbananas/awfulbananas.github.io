@@ -1,0 +1,10 @@
+Welcome to my website!
+Most of this site is currently under construction but feel free to look around.
+
+The Home page is this page, giving an overview of this site and its purpose.
+
+The About page talks about me, who I am, what I do, etc. and is not yet completed.
+
+The Blog page will contain any blog posts I make, which I probably won't do regularly but by the time this site is "complete" there should be a few things there. It isn't currently broken up into posts but it has my most impactful games of the year for 2026.
+
+The Portfolio page contains my portfolio - coding, art, and anything else I want to showcase as representative of my abilities, the first thing to go there will probably be a description of this website, followed by my java library.

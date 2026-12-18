@@ -5,6 +5,7 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Iterator;
+import java.util.Scanner;
 
 import HTML.*;
 
@@ -66,7 +67,7 @@ public class Main {
 
         if(DEBUG_OUT) System.out.println("creating home index file");
         HTMLDocument home = template.copy();
-        buildHomePage(home);
+        buildHomePage(home, siteFolder);
 
         if(DEBUG_OUT) System.out.println("creating about index file");
         HTMLDocument about = template.copy();
@@ -74,7 +75,7 @@ public class Main {
 
         if(DEBUG_OUT) System.out.println("creating blog index file");
         HTMLDocument blogIndex = template.copy();
-        buildBlogIndex(blogIndex);
+        buildBlogIndex(blogIndex, siteFolder);
 
         if(DEBUG_OUT) System.out.println("creating portfolio index file");
         HTMLDocument portfolioIndex = template.copy();
@@ -142,9 +143,14 @@ public class Main {
         page.print(new PrintStream(pageLoc.resolve("index.html").toFile()));
     }
 
-    public static void buildHomePage(HTMLDocument page) {
+    public static void buildHomePage(HTMLDocument page, Path siteFolder) throws IOException {
         page.getHead().getChildElementByTag("title").add(new HTMLText("Awfulbananas' Site | Home"));
-        page.getBody().getChildElementByTag("main").add(new HTMLElement("p", new HTMLText("Home page under construction, check back later!")));
+        HTMLElement para = page.getBody().getChildElementByTag("main").add(new HTMLElement("p")).asElement();
+        Scanner in = new Scanner(siteFolder.resolve("homePageContent.txt"));
+        while(in.hasNextLine()) {
+            para.add(new HTMLText(in.nextLine()));
+            para.add(new HTMLElement("br"));
+        }
         resolveGlobalPagePathsToRelative(page, "");
     }
 
@@ -154,11 +160,17 @@ public class Main {
         resolveGlobalPagePathsToRelative(page, "about");
     }
 
-    public static void buildBlogIndex(HTMLDocument page) {
+    public static void buildBlogIndex(HTMLDocument page, Path siteFolder) throws IOException {
         page.getHead().getChildElementByTag("title").add(new HTMLText("Awfulbananas' Site | Blog"));
-        page.getBody().getChildElementByTag("main").add(new HTMLElement("p", new HTMLText("Blog under construction, check back later!")));
+        HTMLElement para = page.getBody().getChildElementByTag("main").add(new HTMLElement("p")).asElement();
+        Scanner in = new Scanner(siteFolder.resolve("tempBlogPageContent.txt"));
+        while(in.hasNextLine()) {
+            para.add(new HTMLText(in.nextLine()));
+            para.add(new HTMLElement("br"));
+        }
         resolveGlobalPagePathsToRelative(page, "blog");
     }
+
     public static void buildPortfolioIndex(HTMLDocument page) {
         page.getHead().getChildElementByTag("title").add(new HTMLText("Awfulbananas' Site | Portfolio"));
         page.getBody().getChildElementByTag("main").add(new HTMLElement("p", new HTMLText("Portfolio page under construction, check back later!")));
